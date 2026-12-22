@@ -43,6 +43,15 @@ public class DisplayTests
     }
 
     [Fact]
+    public void RadioOff_ShowsOff()
+    {
+        Assert.Equal("AUS", WlanDisplay.Verdict(new WlanLink(true, false), false));
+        Assert.Equal("GETRENNT", WlanDisplay.Verdict(new WlanLink(true, false), true));
+        Assert.Equal("WLAN ist aus", WlanDisplay.Title(new WlanLink(true, false), false));
+        Assert.Equal("Nicht verbunden", WlanDisplay.Title(new WlanLink(true, false), true));
+    }
+
+    [Fact]
     public void Title_Cases()
     {
         Assert.Equal("Kein WLAN-Adapter", WlanDisplay.Title(WlanLink.None));

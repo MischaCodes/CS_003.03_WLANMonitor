@@ -113,7 +113,7 @@ public partial class MainWindow : Window
         var link = state.Link;
         var level = WlanDisplay.SignalLevel(link.Connected ? link.SignalDbm : null);
 
-        SsidText.Text = WlanDisplay.Title(link);
+        SsidText.Text = WlanDisplay.Title(link, state.RadioOn);
         SsidText.Foreground = (Brush)FindResource(link.Connected ? "Fg" : "Muted");
         DetailText.Text = WlanDisplay.Details(link);
         DetailText.Visibility = DetailText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -123,17 +123,18 @@ public partial class MainWindow : Window
         SignalBar.Foreground = level == WlanDisplay.Level.Unknown ? (Brush)FindResource("Accent") : LevelBrush(level);
 
         VerdictPill.Visibility = Visibility.Visible;
-        VerdictText.Text = WlanDisplay.Verdict(link);
+        VerdictText.Text = WlanDisplay.Verdict(link, state.RadioOn);
         var (pillBack, pillKey) = link.Connected ? level switch
         {
             WlanDisplay.Level.Good => ("#FF1F4D36", "Good"),
             WlanDisplay.Level.Warn => ("#FF5A4020", "Warn"),
             WlanDisplay.Level.Bad => ("#FF5A2A2A", "Bad"),
             _ => ("#FF2E3A4B", "Muted")
-        } : ("#FF5A2A2A", "Bad");
+        } : state.RadioOn == false ? ("#FF2E3A4B", "Muted") : ("#FF5A2A2A", "Bad");
         VerdictPill.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(pillBack));
         VerdictText.Foreground = (Brush)FindResource(pillKey);
 
+        ShowSwitch(state.RadioOn);
         ChannelValue.Text = link.Connected ? WlanDisplay.Channel(link.Channel) : "–";
         ChannelValueUnit.Text = link.Connected ? link.Band : "";
         RxValue.Text = WlanDisplay.Speed(link, link.RxMbps);
@@ -142,6 +143,43 @@ public partial class MainWindow : Window
         ShowPing(RouterValue, RouterValueUnit, RouterValueNote, state.Router);
         ShowPing(InternetValue, InternetValueUnit, InternetValueNote, state.Internet);
         DrawGraph();
+    }
+
+    /// <summary>Wahr, solange ein Schaltvorgang läuft (Windows braucht dafür ein, zwei Sekunden).</summary>
+    private bool _switching;
+
+    /// <summary>Stellt den Schalter passend zum Zustand des Funkmoduls dar: blau mit Knopf rechts = ein, grau mit Knopf links = aus.</summary>
+    private void ShowSwitch(bool? radioOn)
+    {
+        PowerSwitch.Visibility = radioOn is null ? Visibility.Collapsed : Visibility.Visible;
+        var on = radioOn == true;
+        PowerSwitch.Background = on ? (Brush)FindResource("AccentButton") : new SolidColorBrush(Color.FromRgb(0x2E, 0x3A, 0x4B));
+        PowerKnob.HorizontalAlignment = on ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        PowerSwitch.Opacity = _switching ? 0.5 : 1;
+        PowerSwitch.ToolTip = on ? "WLAN ausschalten" : "WLAN einschalten";
+    }
+
+    /// <summary>Klick auf den Schalter: WLAN aus- oder einschalten. Der Klick darf das Fenster nicht verschieben.</summary>
+    private async void PowerSwitch_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        if (_switching || _demo || _state?.RadioOn is not { } on)
+        {
+            return;
+        }
+        _switching = true;
+        ShowSwitch(on);
+        var error = await _service.SetRadioAsync(!on);
+        _switching = false;
+        if (error.Length > 0)
+        {
+            SsidText.Text = error;
+            SsidText.Foreground = (Brush)FindResource("Bad");
+        }
+        else if (_state is { } latest)
+        {
+            Apply(latest);
+        }
     }
 
     /// <summary>Zeigt eine Ping-Karte: Zeit (farbig) und – nur bei Verlusten – eine Zeile mit dem Verlust.</summary>
@@ -287,7 +325,7 @@ public partial class MainWindow : Window
         }
         var link = new WlanLink(true, true, "Intel Wi-Fi 7 BE200", Guid.Empty, "Heimnetz", "AA:BB:CC:DD:EE:FF", -58, 84,
             "5 GHz", 36, "802.11ax (WLAN 6)", "WPA3-Personal", 1201, 1201);
-        Apply(new WlanState(link, signal, new PingSummary(3, 4, 0, 30), new PingSummary(21, 24, 3, 30)));
+        Apply(new WlanState(link, signal, new PingSummary(3, 4, 0, 30), new PingSummary(21, 24, 3, 30), true));
     }
 
     /// <summary>Zeigt im Bildmodus zusätzlich eine Beispielliste der umliegenden Netze und speichert sie als Bild neben der Hauptdatei.</summary>

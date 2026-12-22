@@ -33,8 +33,13 @@ public static class WlanDisplay
 
     /// <summary>Kurzes Urteil für die Marke oben rechts, z. B. „SEHR GUT“ oder „GETRENNT“.</summary>
     /// <param name="link">Aktuelle Verbindung.</param>
-    public static string Verdict(WlanLink link)
+    /// <param name="radioOn">Zustand des WLAN-Schalters; falsch zeigt „AUS“.</param>
+    public static string Verdict(WlanLink link, bool? radioOn = null)
     {
+        if (radioOn == false)
+        {
+            return "AUS";
+        }
         if (!link.Present)
         {
             return "KEIN WLAN";
@@ -56,8 +61,10 @@ public static class WlanDisplay
 
     /// <summary>Netzwerkname für die große Zeile; Hinweis, wenn nicht verbunden; „(verstecktes Netz)“, wenn der Name leer ist.</summary>
     /// <param name="link">Aktuelle Verbindung.</param>
-    public static string Title(WlanLink link) =>
-        !link.Present ? "Kein WLAN-Adapter"
+    /// <param name="radioOn">Zustand des WLAN-Schalters; falsch zeigt „WLAN ist aus“.</param>
+    public static string Title(WlanLink link, bool? radioOn = null) =>
+        radioOn == false ? "WLAN ist aus"
+        : !link.Present ? "Kein WLAN-Adapter"
         : !link.Connected ? "Nicht verbunden"
         : link.Ssid.Length > 0 ? link.Ssid : "(verstecktes Netz)";
 

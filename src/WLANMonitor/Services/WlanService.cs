@@ -19,6 +19,8 @@ public sealed class WlanService : IDisposable
     private WlanLink _link = WlanLink.None;
     private bool _firstRead = true;
     private int _tick;
+    private bool? _radioOn;
+    private int _radioTick;
     private int _pinging;   // 1, solange ein Ping-Durchlauf läuft (verhindert Überlappung)
 
     /// <summary>Neuer Stand; kommt aus einem Hintergrund-Thread.</summary>
@@ -36,8 +38,11 @@ public sealed class WlanService : IDisposable
     private void Refresh(bool regularTick)
     {
         WlanState state;
+        // Den WLAN-Schalter nur alle drei Sekunden (und nach dem Schalten) abfragen; ohne Sperre, weil Windows dafür etwas braucht.
+        var radio = regularTick && _radioTick++ % 3 != 0 ? _radioOn : WlanRadio.GetState();
         lock (_lock)
         {
+            _radioOn = radio;
             var link = _api.Query();
             var change = _firstRead ? null : LinkChanges.Describe(_link, link);
             if (change is not null)
@@ -56,7 +61,7 @@ public sealed class WlanService : IDisposable
                     StartPings(link);
                 }
             }
-            state = new WlanState(link, _history.Values, _router.Summary(), _internet.Summary());
+            state = new WlanState(link, _history.Values, _router.Summary(), _internet.Summary(), _radioOn);
         }
         Updated?.Invoke(state);
     }
@@ -91,6 +96,16 @@ public sealed class WlanService : IDisposable
                 Interlocked.Exchange(ref _pinging, 0);
             }
         });
+    }
+
+    /// <summary>Schaltet das WLAN ein oder aus und aktualisiert danach sofort die Anzeige.</summary>
+    /// <param name="on">Wahr = einschalten, falsch = ausschalten.</param>
+    /// <returns>Leer bei Erfolg, sonst die Fehlermeldung.</returns>
+    public async Task<string> SetRadioAsync(bool on)
+    {
+        var error = await WlanRadio.SetAsync(on);
+        await Task.Run(() => Refresh(false));
+        return error;
     }
 
     /// <summary>Beendet die Beobachtung.</summary>

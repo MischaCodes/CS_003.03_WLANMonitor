@@ -40,4 +40,5 @@ public sealed record PingSummary(int? Last, int? Average, int LossPercent, int S
 /// <param name="Signal">Signalverlauf in dBm, ältester Wert zuerst; null = in dieser Sekunde nicht verbunden.</param>
 /// <param name="Router">Pings an den Router (Standardgateway).</param>
 /// <param name="Internet">Pings ins Internet.</param>
-public sealed record WlanState(WlanLink Link, IReadOnlyList<int?> Signal, PingSummary Router, PingSummary Internet);
+/// <param name="RadioOn">Zustand des WLAN-Schalters: wahr = ein, falsch = aus, null = unbekannt oder kein Funkmodul.</param>
+public sealed record WlanState(WlanLink Link, IReadOnlyList<int?> Signal, PingSummary Router, PingSummary Internet, bool? RadioOn = null);
