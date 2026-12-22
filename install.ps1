@@ -69,6 +69,7 @@ function Stop-App {
             if ($PSCmdlet.ShouldProcess("$App (PID $($_.Id))", 'Beenden')) {
                 $_ | Stop-Process -Force
                 $_ | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue
+                Start-Sleep -Seconds 2   # Windows gibt die Programmdateien erst kurz nach dem Beenden frei
             }
         }
 }
