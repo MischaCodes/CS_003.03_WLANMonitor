@@ -1,4 +1,4 @@
-using WLANMonitor.Domain;
+﻿using WLANMonitor.Domain;
 
 namespace WLANMonitor.Tests;
 
@@ -57,9 +57,11 @@ public class DisplayTests
         Assert.Equal("−52 dBm", WlanDisplay.Signal(-52));
         Assert.Equal("–", WlanDisplay.Signal(null));
         Assert.Equal("–", WlanDisplay.Channel(0));
-        Assert.Equal("866", WlanDisplay.Speed(Linked()));
-        Assert.Equal("721/576", WlanDisplay.Speed(Linked() with { RxMbps = 721, TxMbps = 576 }));
-        Assert.Equal("–", WlanDisplay.Speed(new WlanLink(true, false)));
+        var link = Linked() with { RxMbps = 721, TxMbps = 576 };
+        Assert.Equal("721", WlanDisplay.Speed(link, link.RxMbps));
+        Assert.Equal("576", WlanDisplay.Speed(link, link.TxMbps));
+        Assert.Equal("–", WlanDisplay.Speed(link, 0));
+        Assert.Equal("–", WlanDisplay.Speed(new WlanLink(true, false), 100));
         Assert.Equal("WLAN 6 · WPA3-Personal", WlanDisplay.Details(Linked()));
         Assert.Equal("", WlanDisplay.Details(new WlanLink(true, false)));
         Assert.Equal("–", WlanDisplay.PingValue(PingSummary.Empty));

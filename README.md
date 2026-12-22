@@ -10,7 +10,7 @@ Router und Internet antworten. Wie die Schwesterprojekte ist es rahmenlos, halbt
 |---|---|
 | Verbindung | Netzwerkname, Standard (z. B. WLAN 6) und Verschlüsselung; oben rechts eine Marke mit dem Urteil (AUSGEZEICHNET, SEHR GUT, GUT, SCHWACH, SEHR SCHWACH, GETRENNT) |
 | Empfang | Signalstärke in dBm (grün bis −67 dBm, orange bis −75 dBm, darunter rot), Balken und ein Verlauf der letzten 120 Sekunden; Zeiten ohne Verbindung unterbrechen die Linie |
-| Funkstrecke | Kanal und Band (2,4 / 5 / 6 GHz) sowie das Tempo in Mbit/s (bei ungleichem Empfangs- und Sendetempo „Empfang/Senden“) |
+| Funkstrecke | Kanal und Band (2,4 / 5 / 6 GHz) sowie das Tempo in Mbit/s, getrennt nach Empfang (↓) und Senden (↑) |
 | Antwortzeiten | Ping zum Router (Standardgateway) und ins Internet (`1.1.1.1`), alle zwei Sekunden; grün unter 30 ms, orange unter 100 ms, rot darüber oder bei Ausfall; bei Verlusten erscheint „x % Verlust“ (Fenster: die letzten 30 Pings) |
 | Umliegende Netze | Rechtsklick → „Umliegende Netze …“ öffnet ein zweites Fenster im selben Stil: alle gehörten Netze, zusammengefasst je Name (Mesh-Knoten und Repeater nur einmal, mit Anzahl der Zugangspunkte), stärkstes zuerst, das verbundene Netz oben und blau markiert; je Zeile Empfang (farbig), Band, Kanal und Verschlüsselung. Es sucht beim Öffnen und danach alle 15 Sekunden („Neu suchen“ sofort); Esc, ✕ oder derselbe Menüeintrag schließen es |
 | Ereignisprotokoll | `ereignisse.log` im Datenordner: Verbunden, Getrennt, Netzwechsel und Roaming (anderer Zugangspunkt im selben Netz, mit Band, Kanal und Adresse) |

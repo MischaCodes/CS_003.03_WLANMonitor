@@ -69,16 +69,10 @@ public static class WlanDisplay
     /// <param name="channel">Kanal.</param>
     public static string Channel(int channel) => channel > 0 ? channel.ToString() : "–";
 
-    /// <summary>Tempo der Funkstrecke als Text, z. B. „866“; bei ungleichem Empfangs- und Sendetempo „866 / 780“.</summary>
+    /// <summary>Tempo einer Richtung der Funkstrecke als Zahl in Mbit/s; „–“, wenn nicht verbunden oder unbekannt.</summary>
     /// <param name="link">Aktuelle Verbindung.</param>
-    public static string Speed(WlanLink link)
-    {
-        if (!link.Connected || (link.RxMbps <= 0 && link.TxMbps <= 0))
-        {
-            return "–";
-        }
-        return link.RxMbps == link.TxMbps ? link.RxMbps.ToString() : $"{link.RxMbps}/{link.TxMbps}";
-    }
+    /// <param name="mbps">Empfangs- oder Sendetempo der Verbindung.</param>
+    public static string Speed(WlanLink link, int mbps) => link.Connected && mbps > 0 ? mbps.ToString() : "–";
 
     /// <summary>Zeile zu Standard und Verschlüsselung, z. B. „WLAN 6 · WPA3-Personal“; leer, wenn beides unbekannt ist.</summary>
     /// <param name="link">Aktuelle Verbindung.</param>

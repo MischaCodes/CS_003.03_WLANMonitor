@@ -136,8 +136,8 @@ public partial class MainWindow : Window
 
         ChannelValue.Text = link.Connected ? WlanDisplay.Channel(link.Channel) : "–";
         ChannelValueUnit.Text = link.Connected ? link.Band : "";
-        SpeedValue.Text = WlanDisplay.Speed(link);
-        SpeedValueUnit.Visibility = SpeedValue.Text == "–" ? Visibility.Collapsed : Visibility.Visible;
+        RxValue.Text = WlanDisplay.Speed(link, link.RxMbps);
+        TxValue.Text = WlanDisplay.Speed(link, link.TxMbps);
 
         ShowPing(RouterValue, RouterValueUnit, RouterValueNote, state.Router);
         ShowPing(InternetValue, InternetValueUnit, InternetValueNote, state.Internet);
