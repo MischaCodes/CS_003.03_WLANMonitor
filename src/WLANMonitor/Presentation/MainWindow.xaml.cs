@@ -242,6 +242,27 @@ public partial class MainWindow : Window
         Storage.SaveWindow(Left, Top, Topmost);
     }
 
+    /// <summary>Das Fenster mit den umliegenden Netzen, solange es offen ist.</summary>
+    private NetworksWindow? _networks;
+
+    /// <summary>Öffnet die Liste der umliegenden Netze neben dem Hauptfenster (links, sonst rechts davon); ist sie offen, wird sie geschlossen.</summary>
+    private void Networks_Click(object sender, RoutedEventArgs e)
+    {
+        if (_networks is not null)
+        {
+            _networks.Close();
+            return;
+        }
+        var window = new NetworksWindow(() => _state?.Link is { Connected: true } link ? link.Bssid : "") { Topmost = Topmost };
+        _networks = window;
+        window.Closed += (_, _) => _networks = null;
+        var area = SystemParameters.WorkArea;
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Left = Left - window.Width - 6 >= area.Left ? Left - window.Width - 6 : Math.Min(Left + ActualWidth + 6, area.Right - window.Width);
+        window.Top = Math.Max(area.Top, Math.Min(Top, area.Bottom - 200));
+        window.Show();
+    }
+
     /// <summary>Platziert das Fenster wieder oben rechts.</summary>
     private void ResetPosition_Click(object sender, RoutedEventArgs e)
     {
@@ -267,6 +288,36 @@ public partial class MainWindow : Window
         var link = new WlanLink(true, true, "Intel Wi-Fi 7 BE200", Guid.Empty, "Heimnetz", "AA:BB:CC:DD:EE:FF", -58, 84,
             "5 GHz", 36, "802.11ax (WLAN 6)", "WPA3-Personal", 1201, 1201);
         Apply(new WlanState(link, signal, new PingSummary(3, 4, 0, 30), new PingSummary(21, 24, 3, 30)));
+    }
+
+    /// <summary>Zeigt im Bildmodus zusätzlich eine Beispielliste der umliegenden Netze und speichert sie als Bild neben der Hauptdatei.</summary>
+    public async Task SaveNetworksSnapshotAsync(string file)
+    {
+        var window = new NetworksWindow(() => "AA:BB:CC:DD:EE:FF");
+        window.Show();
+        window.Show(NearbyNetworks.Group(new[]
+        {
+            new WifiNetwork("Heimnetz", "AA:BB:CC:DD:EE:FF", 36, "5 GHz", -58, "WPA3-Personal"),
+            new WifiNetwork("Heimnetz", "AA:BB:CC:DD:EE:01", 6, "2,4 GHz", -48, "WPA3-Personal"),
+            new WifiNetwork("FRITZ!Box 7590", "11:22:33:44:55:66", 1, "2,4 GHz", -71, "WPA2-Personal"),
+            new WifiNetwork("Nachbar-5G", "11:22:33:44:55:77", 100, "5 GHz", -80, "WPA2-Personal"),
+            new WifiNetwork("", "11:22:33:44:55:88", 11, "2,4 GHz", -86, "WPA2-Personal")
+        }, "AA:BB:CC:DD:EE:FF"));
+        await Task.Delay(500);
+        window.UpdateLayout();
+        var root = (FrameworkElement)window.Content;
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(root.ActualWidth), (int)Math.Ceiling(root.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        var visual = new DrawingVisual();
+        using (var context = visual.RenderOpen())
+        {
+            context.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x30, 0x38, 0x44)), null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+        }
+        bitmap.Render(visual);
+        bitmap.Render(root);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = System.IO.File.Create(file);
+        encoder.Save(stream);
     }
 
     /// <summary>Speichert das Fenster als Bild (Prüfmodus <c>--snapshot</c>), nachdem die ersten Werte angekommen sind.</summary>

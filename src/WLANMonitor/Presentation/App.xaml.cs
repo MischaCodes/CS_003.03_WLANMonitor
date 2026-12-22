@@ -5,7 +5,7 @@ namespace WLANMonitor.Presentation;
 
 /// <summary>
 /// Einstiegspunkt der Anwendung. Das Programm läuft nur einmal (Singleton); ein zweiter Start holt das Fenster nach vorn.
-/// Prüfmodus: <c>--snapshot &lt;Datei.png&gt; [--demo]</c> öffnet das Fenster, speichert es nach wenigen Sekunden als Bild und
+/// Prüfmodus: <c>--snapshot &lt;Datei.png&gt; [--demo] [--networks &lt;Datei.png&gt;]</c> öffnet das Fenster, speichert es nach wenigen Sekunden als Bild und
 /// beendet das Programm (ohne Einzelinstanz-Prüfung). Mit <c>--demo</c> zeigt es feste Beispielwerte.
 /// </summary>
 public partial class App : System.Windows.Application
@@ -43,8 +43,19 @@ public partial class App : System.Windows.Application
             {
                 window.ShowDemo();
             }
-            _ = window.SaveSnapshotAsync(snapshot);
+            var networksFile = ArgumentAfter(e.Args, "--networks");
+            _ = SnapshotsAsync(window, snapshot, networksFile);
         }
+    }
+
+    /// <summary>Speichert die Bilder: erst die Netzliste (falls verlangt, mit Beispielwerten), dann das Hauptfenster (beendet das Programm).</summary>
+    private static async Task SnapshotsAsync(MainWindow window, string file, string? networksFile)
+    {
+        if (networksFile is not null)
+        {
+            await window.SaveNetworksSnapshotAsync(networksFile);
+        }
+        await window.SaveSnapshotAsync(file);
     }
 
     /// <summary>Holt das Fenster dieser Instanz nach vorn, wenn ein zweiter Start darum bittet.</summary>

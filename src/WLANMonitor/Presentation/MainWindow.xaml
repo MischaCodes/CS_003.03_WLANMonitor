@@ -14,6 +14,7 @@
                 <MenuItem x:Name="AdapterItem" IsEnabled="False"/>
                 <MenuItem x:Name="AccessPointItem" IsEnabled="False"/>
                 <Separator/>
+                <MenuItem x:Name="NetworksItem" Header="Umliegende Netze …" Click="Networks_Click"/>
                 <MenuItem x:Name="TopmostItem" Header="Immer sichtbar" IsCheckable="True" Click="Topmost_Click"/>
                 <MenuItem Header="Position rechts oben" Click="ResetPosition_Click"/>
                 <Separator/>
