@@ -17,6 +17,7 @@
                 <MenuItem x:Name="NetworksItem" Header="Umliegende Netze …" Click="Networks_Click"/>
                 <MenuItem x:Name="TopmostItem" Header="Immer sichtbar" IsCheckable="True" Click="Topmost_Click"/>
                 <MenuItem Header="Position rechts oben" Click="ResetPosition_Click"/>
+                <MenuItem Header="Info …" Click="Info_Click"/>
                 <Separator/>
                 <MenuItem Header="Beenden" Click="Exit_Click"/>
             </ContextMenu>
